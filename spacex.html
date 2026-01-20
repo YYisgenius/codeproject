@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpaceX 2025年度深度复盘：万亿估值前夜</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc; /* Slate 50 */
+            color: #1e293b; /* Slate 800 */
+        }
+
+        /* Chart Container Styling - MANDATORY for responsiveness */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px; /* Prevent excessive width */
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+
+        /* Custom Scrollbar for better UX */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        .active-tab {
+            border-bottom: 3px solid #0f172a;
+            color: #0f172a;
+            font-weight: 700;
+        }
+        
+        .inactive-tab {
+            border-bottom: 3px solid transparent;
+            color: #64748b;
+        }
+        .inactive-tab:hover {
+            color: #334155;
+            border-bottom: 3px solid #e2e8f0;
+        }
+
+        /* Card Hover Effect */
+        .research-card {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .research-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        
+        /* Status Badge Colors */
+        .status-delayed { background-color: #fff7ed; color: #c2410c; border: 1px solid #ffedd5; }
+        .status-active { background-color: #ecfdf5; color: #047857; border: 1px solid #d1fae5; }
+        .status-dev { background-color: #eff6ff; color: #1d4ed8; border: 1px solid #dbeafe; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Application Wrapper -->
+    <div id="app" class="flex-grow flex flex-col">
+        
+        <!-- Header -->
+        <header class="bg-white border-b border-slate-200 sticky top-0 z-50 shadow-sm">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between items-center h-16">
+                    <div class="flex items-center">
+                        <div class="text-2xl font-bold tracking-tight text-slate-900 mr-2">SpaceX</div>
+                        <span class="bg-slate-900 text-white text-xs px-2 py-1 rounded-md uppercase tracking-wider font-semibold">2025 Deep Dive</span>
+                    </div>
+                    <!-- Navigation -->
+                    <nav class="hidden md:flex space-x-8" id="desktop-nav">
+                        <!-- Populated by JS -->
+                    </nav>
+                    <!-- Mobile Menu Button -->
+                    <button id="mobile-menu-btn" class="md:hidden text-slate-500 hover:text-slate-900 focus:outline-none">
+                        <span class="text-2xl">☰</span>
+                    </button>
+                </div>
+            </div>
+            <!-- Mobile Nav -->
+            <div id="mobile-nav" class="hidden md:hidden bg-slate-50 border-t border-slate-200 px-4 py-2 space-y-2 shadow-lg absolute w-full z-50">
+                <!-- Populated by JS -->
+            </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <main class="flex-grow bg-slate-50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                
+                <!-- Dynamic View Container -->
+                <div id="view-container" class="space-y-8 animate-fade-in">
+                    <!-- Content injected by JS -->
+                </div>
+
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="bg-white border-t border-slate-200 mt-auto">
+            <div class="max-w-7xl mx-auto px-4 py-6 sm:px-6 lg:px-8">
+                <p class="text-center text-xs text-slate-400">
+                    数据来源：综合 2025 年 12 月 Tender Offer 公告、Ark Invest 研报、Morgan Stanley 2026 展望及 Payload Space 年度统计。
+                    <br>注意：文中 "2026(E)" 及以后年份为基于当前增长率的预测模型。
+                </p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Required Placeholder Comments -->
+    <!-- Chosen Palette: Slate & Indigo (Corporate Tech). Updated for 2025 "Unicorn to Titan" transition. -->
+    
+    <!-- Application Structure Plan: 
+         Updated for 2025 Year-End Context.
+         1. Dashboard: Immediate highlight of the $800B valuation and 165 launches record.
+         2. Business Segments: Starlink is now the primary revenue engine (70% revenue share).
+         3. Competition: Updated to reflect Rocket Lab Neutron delays and Blue Origin's progress.
+         4. Financials: Interactive model now starts from 2025 actuals, projecting towards the rumored 2026 IPO.
+    -->
+
+    <!-- Visualization & Content Choices:
+         1. KPI Cards: Updated with Dec 2025 data (9M users, $800B val).
+         2. Valuation Chart: Now visualizes the massive jump from 2024 to late 2025.
+         3. Cost Curve: Adjusted to reflect inflation vs tech efficiency.
+         4. Revenue Mix: Shows Starlink explicitly overtaking Launch revenue significantly in 2025.
+         Libraries: Chart.js for all metrics. No SVG.
+    -->
+
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <script>
+        // --- Data & State Management (UPDATED TO END-2025 DATA) ---
+
+        const appState = {
+            currentView: 'dashboard',
+            financialScenario: 'base', // base, bull, bear
+            navItems: [
+                { id: 'dashboard', label: '2025 年度概览' },
+                { id: 'segments', label: '业务基本面' },
+                { id: 'competition', label: '竞品代差分析' },
+                { id: 'financials', label: '财务与估值模型' }
+            ]
+        };
+
+        const reportData = {
+            overview: {
+                valuation: "$8,000 亿",
+                valuationNote: "2025年12月回购价",
+                launchCount: 165,
+                launchNote: "2025全年 (平均2天一发)",
+                starlinkUsers: "900 万+",
+                starlinkNote: "截至2025年12月",
+                payloadToOrbit: "90% (全球占比)"
+            },
+            segments: {
+                launch: {
+                    title: "发射业务 (Launch)",
+                    desc: "2025年完成165次发射，刷新人类航天史纪录。Falcon 9 成熟度达到顶峰（单枚一级火箭复用突破20次），虽营收占比下降，但仍是现金流基石。",
+                    stats: [
+                        { label: "2025 发射总数", value: "165 次" },
+                        { label: "Starlink 任务占比", value: "75% (123次)" }
+                    ]
+                },
+                starlink: {
+                    title: "星链 (Starlink)",
+                    desc: "已成巨兽。2025年营收突破110亿美元，占公司总营收近7成。用户数年内翻倍（400万 -> 900万），正通过 T-Mobile 合作进军'手机直连'市场。",
+                    stats: [
+                        { label: "全球用户数", value: "900 万+" },
+                        { label: "2025 预估营收", value: "$118 亿" }
+                    ]
+                },
+                starship: {
+                    title: "星舰 (Starship)",
+                    desc: "2025年取得关键突破，成功实现助推器空中捕获（筷子夹取）。2026年目标是实现轨道级商业部署及在轨加注验证。",
+                    stats: [
+                        { label: "单次运力目标", value: "150 吨+" },
+                        { label: "当前状态", value: "原型机快速迭代" }
+                    ]
+                }
+            },
+            competition: {
+                costPerKg: {
+                    labels: ['SpaceX Starship (目标)', 'SpaceX Falcon 9 (复用)', 'Rocket Lab Neutron (目标)', 'ULA Vulcan', '传统消耗性火箭'],
+                    data: [200, 1500, 2400, 8000, 20000], // Updated estimates 2025
+                    colors: ['#10b981', '#3b82f6', '#f59e0b', '#64748b', '#94a3b8']
+                },
+                techGap: [
+                    { company: "SpaceX", product: "Falcon 9", status: "霸主地位", detail: "全年165发，唯快不破", tagClass: "status-active" },
+                    { company: "SpaceX", product: "Starship", status: "试飞突破", detail: "2025年成功回收助推器", tagClass: "status-active" },
+                    { company: "Rocket Lab", product: "Neutron", status: "推迟至2026", detail: "原定2025首飞，现延期至2026 H1", tagClass: "status-delayed" },
+                    { company: "Blue Origin", product: "New Glenn", status: "首飞年", detail: "2025年完成首次发射", tagClass: "status-dev" },
+                    { company: "ULA", product: "Vulcan", status: "低频运营", detail: "年发射个位数，成本压力大", tagClass: "status-dev" }
+                ]
+            },
+            financials: {
+                // Updated with late 2025 data & 2026 IPO rumors
+                years: ['2023', '2024', '2025(A)', '2026(E)', '2027(E)', '2028(E)'],
+                revenue: {
+                    base: [9, 14, 15.5, 22, 30, 42], // 2025 Actual ~15.5B
+                    bull: [9, 14, 16, 26, 40, 60], // IPO acceleration
+                    bear: [9, 14, 15, 18, 22, 28] // Market saturation
+                },
+                valuation: {
+                    base: [150, 210, 800, 950, 1100, 1300], // Reflects the 800B jump in late 2025
+                    bull: [150, 210, 800, 1500, 1800, 2500], // The "Trillion Dollar" IPO scenario
+                    bear: [150, 210, 800, 600, 650, 700] // Post-hype correction
+                }
+            }
+        };
+
+        // --- Core Functions ---
+
+        function init() {
+            renderNavigation();
+            updateView();
+            setupEventListeners();
+        }
+
+        function setupEventListeners() {
+            document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+                const nav = document.getElementById('mobile-nav');
+                nav.classList.toggle('hidden');
+            });
+        }
+
+        function renderNavigation() {
+            const desktopNav = document.getElementById('desktop-nav');
+            const mobileNav = document.getElementById('mobile-nav');
+            
+            desktopNav.innerHTML = '';
+            mobileNav.innerHTML = '';
+
+            appState.navItems.forEach(item => {
+                // Desktop
+                const btn = document.createElement('button');
+                btn.className = `text-sm font-medium transition-all duration-200 px-3 py-2 rounded-md ${appState.currentView === item.id ? 'bg-slate-900 text-white shadow-md' : 'text-slate-600 hover:bg-slate-100'}`;
+                btn.textContent = item.label;
+                btn.onclick = () => {
+                    appState.currentView = item.id;
+                    renderNavigation();
+                    updateView();
+                };
+                desktopNav.appendChild(btn);
+
+                // Mobile
+                const mBtn = document.createElement('button');
+                mBtn.className = `block w-full text-left px-4 py-3 border-b border-slate-100 text-base font-medium ${appState.currentView === item.id ? 'bg-slate-50 text-slate-900' : 'text-slate-600'}`;
+                mBtn.textContent = item.label;
+                mBtn.onclick = () => {
+                    appState.currentView = item.id;
+                    document.getElementById('mobile-nav').classList.add('hidden');
+                    renderNavigation();
+                    updateView();
+                };
+                mobileNav.appendChild(mBtn);
+            });
+        }
+
+        function updateView() {
+            const container = document.getElementById('view-container');
+            container.innerHTML = ''; 
+
+            switch (appState.currentView) {
+                case 'dashboard':
+                    renderDashboard(container);
+                    break;
+                case 'segments':
+                    renderSegments(container);
+                    break;
+                case 'competition':
+                    renderCompetition(container);
+                    break;
+                case 'financials':
+                    renderFinancials(container);
+                    break;
+            }
+        }
+
+        // --- View Renderers ---
+
+        function renderDashboard(container) {
+            // Header
+            const header = document.createElement('div');
+            header.className = "mb-8";
+            header.innerHTML = `
+                <h1 class="text-3xl font-bold text-slate-900 mb-2">2025 概览：估值跃升与垄断加剧</h1>
+                <p class="text-slate-600 max-w-3xl">
+                    截至 2025 年底，SpaceX 已通过年内 <strong>165 次发射</strong> 和 <strong>900 万 Starlink 用户</strong> 的成绩，证明了其不仅仅是一家航天公司，更是一家具备极高护城河的全球公用事业巨头。12 月的 Tender Offer 将估值推高至 <strong>8,000 亿美元</strong>，使其成为全球最有价值的私有公司之一。
+                </p>
+            `;
+            container.appendChild(header);
+
+            // KPI Grid
+            const grid = document.createElement('div');
+            grid.className = "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8";
+            
+            const kpis = [
+                { title: "最新估值 (2025.12)", value: reportData.overview.valuation, sub: reportData.overview.valuationNote, color: "text-indigo-600", bg: "bg-indigo-50" },
+                { title: "2025 年度发射", value: reportData.overview.launchCount, sub: reportData.overview.launchNote, color: "text-emerald-600", bg: "bg-emerald-50" },
+                { title: "Starlink 用户数", value: reportData.overview.starlinkUsers, sub: reportData.overview.starlinkNote, color: "text-blue-600", bg: "bg-blue-50" },
+                { title: "全球入轨质量占比", value: reportData.overview.payloadToOrbit, sub: "遥遥领先其他国家总和", color: "text-amber-600", bg: "bg-amber-50" }
+            ];
+
+            kpis.forEach(kpi => {
+                const card = document.createElement('div');
+                card.className = "research-card bg-white p-6 rounded-xl shadow-sm border border-slate-100";
+                card.innerHTML = `
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="text-sm font-semibold text-slate-500 uppercase">${kpi.title}</div>
+                        <div class="${kpi.bg} p-2 rounded-lg">
+                            <div class="w-2 h-2 rounded-full ${kpi.color.replace('text', 'bg')}"></div>
+                        </div>
+                    </div>
+                    <div class="text-3xl font-bold ${kpi.color} mb-1">${kpi.value}</div>
+                    <div class="text-xs text-slate-400">${kpi.sub}</div>
+                `;
+                grid.appendChild(card);
+            });
+            container.appendChild(grid);
+
+            // 2025 Launch Dominance Chart
+            const chartSection = document.createElement('div');
+            chartSection.className = "bg-white p-6 rounded-xl shadow-sm border border-slate-100";
+            chartSection.innerHTML = `
+                <h3 class="text-lg font-bold text-slate-800 mb-4">2025 全球发射格局 (轨道级)</h3>
+                <div class="flex flex-col md:flex-row gap-8 items-center">
+                    <div class="chart-container flex-1">
+                        <canvas id="dominanceChart"></canvas>
+                    </div>
+                    <div class="flex-1 space-y-4">
+                        <div class="p-4 border-l-4 border-indigo-500 bg-indigo-50">
+                            <h4 class="font-bold text-indigo-900">断层式领先</h4>
+                            <p class="text-sm text-indigo-800 mt-1">2025年，仅 SpaceX 一家的发射次数（165次）就超过了中国（~92次）、俄罗斯、欧洲及其他所有美国公司的总和。</p>
+                        </div>
+                        <p class="text-sm text-slate-600">
+                            这种高频次发射能力使得 SpaceX 能够以前所未有的速度部署 Starlink V2/V3 卫星，构建了物理层面的宽带垄断。
+                        </p>
+                    </div>
+                </div>
+            `;
+            container.appendChild(chartSection);
+
+            setTimeout(() => {
+                const ctx = document.getElementById('dominanceChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'pie',
+                    data: {
+                        labels: ['SpaceX (165)', '中国航天 (~92)', 'Roscosmos (俄)', '其他美国公司', '欧洲/印度/日本'],
+                        datasets: [{
+                            data: [165, 92, 15, 20, 25],
+                            backgroundColor: ['#0f172a', '#ef4444', '#94a3b8', '#3b82f6', '#cbd5e1'],
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: 'right' }
+                        }
+                    }
+                });
+            }, 0);
+        }
+
+        function renderSegments(container) {
+            container.innerHTML += `
+                <div class="mb-6">
+                    <h2 class="text-2xl font-bold text-slate-900">双引擎驱动：从发射到运营</h2>
+                    <p class="text-slate-600 mt-2">2025年标志着 SpaceX 正式转型为一家以卫星互联网服务为主营业务的科技公司。发射业务虽然重要，但已退居为支持 Starlink 扩张的基础设施。</p>
+                </div>
+            `;
+
+            const grid = document.createElement('div');
+            grid.className = "grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8";
+
+            ['starlink', 'launch', 'starship'].forEach(key => {
+                const item = reportData.segments[key];
+                const card = document.createElement('div');
+                card.className = "bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden flex flex-col hover:border-indigo-300 transition-colors";
+                
+                let statsHtml = '';
+                item.stats.forEach(stat => {
+                    statsHtml += `
+                        <div class="flex justify-between items-center py-3 border-b border-slate-100 last:border-0">
+                            <span class="text-sm text-slate-500">${stat.label}</span>
+                            <span class="text-sm font-bold text-slate-900">${stat.value}</span>
+                        </div>
+                    `;
+                });
+
+                card.innerHTML = `
+                    <div class="h-1.5 bg-slate-800 w-full"></div>
+                    <div class="p-6 flex-grow flex flex-col">
+                        <h3 class="text-xl font-bold text-slate-900 mb-2">${item.title}</h3>
+                        <p class="text-sm text-slate-600 mb-6 flex-grow leading-relaxed">${item.desc}</p>
+                        <div class="bg-slate-50 rounded-lg p-4 mt-auto">
+                            ${statsHtml}
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+            container.appendChild(grid);
+
+            // Revenue Shift Chart
+            const chartDiv = document.createElement('div');
+            chartDiv.className = "bg-white p-6 rounded-xl shadow-sm border border-slate-100";
+            chartDiv.innerHTML = `
+                <h3 class="text-lg font-bold text-slate-800 mb-4">营收结构剧变：Starlink 的统治力 (2023-2026E)</h3>
+                <div class="chart-container">
+                    <canvas id="revShiftChart"></canvas>
+                </div>
+                <div class="mt-4 text-center text-xs text-slate-400">
+                    注：2025数据基于 Q4 财报预测调整；2026 为 IPO 前夕预测值。
+                </div>
+            `;
+            container.appendChild(chartDiv);
+
+            setTimeout(() => {
+                const ctx = document.getElementById('revShiftChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['2023', '2024', '2025 (Est)', '2026 (Fcst)'],
+                        datasets: [
+                            {
+                                label: '发射收入 (Launch)',
+                                data: [3.5, 3.8, 3.7, 4.0], // Stable, mature
+                                backgroundColor: '#94a3b8',
+                                stack: 'Stack 0'
+                            },
+                            {
+                                label: 'Starlink 收入',
+                                data: [4.2, 7.7, 11.8, 18.0], // Exponential growth
+                                backgroundColor: '#3b82f6',
+                                stack: 'Stack 0'
+                            },
+                            {
+                                label: '其他 (政府研发/深空)',
+                                data: [1.0, 1.2, 1.5, 2.0],
+                                backgroundColor: '#cbd5e1',
+                                stack: 'Stack 0'
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        interaction: {
+                            mode: 'index',
+                            intersect: false,
+                        },
+                        scales: {
+                            y: { title: { display: true, text: '十亿美元 ($B)' } }
+                        }
+                    }
+                });
+            }, 0);
+        }
+
+        function renderCompetition(container) {
+            container.innerHTML += `
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-100 mb-8">
+                    <h2 class="text-2xl font-bold text-slate-900 mb-4">竞争格局：2025 现状</h2>
+                    <p class="text-slate-600 mb-4">
+                        2025 本应是商业航天的“百花齐放”之年，但实际情况是 SpaceX 依然一家独大。最大的竞争对手 <strong>Rocket Lab</strong> 将其 Neutron 火箭首飞推迟至 2026 年，而 <strong>Blue Origin</strong> 的 New Glenn 虽在 2025 年完成了首飞，但尚未形成高频发射能力。
+                    </p>
+                </div>
+            `;
+
+            const table = document.createElement('div');
+            table.className = "bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden mb-8";
+            
+            const rows = reportData.competition.techGap.map(row => `
+                <tr class="hover:bg-slate-50 border-b border-slate-100 last:border-0 group">
+                    <td class="py-4 px-6 font-semibold text-slate-900">${row.company}</td>
+                    <td class="py-4 px-6 text-slate-700">${row.product}</td>
+                    <td class="py-4 px-6">
+                        <span class="${row.tagClass} px-3 py-1 rounded-full text-xs font-bold inline-block">${row.status}</span>
+                    </td>
+                    <td class="py-4 px-6 text-sm text-slate-500 max-w-xs">${row.detail}</td>
+                </tr>
+            `).join('');
+
+            table.innerHTML = `
+                <div class="px-6 py-4 border-b border-slate-100 bg-slate-50/50">
+                    <h3 class="font-bold text-slate-800">主要商业火箭项目进展 (截至2025年底)</h3>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="text-xs uppercase text-slate-400 border-b border-slate-200">
+                                <th class="py-3 px-6 font-medium">公司</th>
+                                <th class="py-3 px-6 font-medium">核心产品</th>
+                                <th class="py-3 px-6 font-medium">2025 状态</th>
+                                <th class="py-3 px-6 font-medium">详情</th>
+                            </tr>
+                        </thead>
+                        <tbody>${rows}</tbody>
+                    </table>
+                </div>
+            `;
+            container.appendChild(table);
+
+            // Cost Chart
+            const costDiv = document.createElement('div');
+            costDiv.className = "bg-white p-6 rounded-xl shadow-sm border border-slate-100";
+            costDiv.innerHTML = `
+                <h3 class="text-lg font-bold text-slate-800 mb-4">入轨成本对比 ($/kg)</h3>
+                <div class="chart-container">
+                    <canvas id="costChart"></canvas>
+                </div>
+            `;
+            container.appendChild(costDiv);
+
+            setTimeout(() => {
+                const ctx = document.getElementById('costChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: reportData.competition.costPerKg.labels,
+                        datasets: [{
+                            label: '美元/公斤',
+                            data: reportData.competition.costPerKg.data,
+                            backgroundColor: reportData.competition.costPerKg.colors,
+                            borderRadius: 6,
+                            barThickness: 30
+                        }]
+                    },
+                    options: {
+                        indexAxis: 'y',
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: { x: { grid: { display: false } } }
+                    }
+                });
+            }, 0);
+        }
+
+        function renderFinancials(container) {
+            // Controls
+            const controls = document.createElement('div');
+            controls.className = "flex flex-col md:flex-row justify-between items-center mb-6 gap-4 bg-white p-4 rounded-xl shadow-sm border border-slate-200";
+            controls.innerHTML = `
+                <div>
+                    <h2 class="text-xl font-bold text-slate-900">2026-2028 估值预测模型</h2>
+                    <p class="text-xs text-slate-500">点击右侧按钮切换不同市场假设</p>
+                </div>
+                <div class="flex bg-slate-100 p-1 rounded-lg">
+                    <button onclick="changeScenario('bear')" class="px-4 py-2 text-sm rounded-md transition-all font-medium ${appState.financialScenario === 'bear' ? 'bg-white text-red-600 shadow-sm' : 'text-slate-500 hover:text-slate-800'}">保守 (Bear)</button>
+                    <button onclick="changeScenario('base')" class="px-4 py-2 text-sm rounded-md transition-all font-medium ${appState.financialScenario === 'base' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-800'}">基准 (Base)</button>
+                    <button onclick="changeScenario('bull')" class="px-4 py-2 text-sm rounded-md transition-all font-medium ${appState.financialScenario === 'bull' ? 'bg-white text-emerald-600 shadow-sm' : 'text-slate-500 hover:text-slate-800'}">乐观/IPO (Bull)</button>
+                </div>
+            `;
+            container.appendChild(controls);
+
+            // Scenario Context
+            const context = document.createElement('div');
+            context.className = "mb-8 p-4 rounded-lg bg-blue-50 border border-blue-100 text-blue-900 text-sm";
+            let contextText = "";
+            if (appState.financialScenario === 'base') contextText = "基准情景：假设 2026 年按计划 IPO，Starlink 用户维持当前增速，Starship 逐步投入商业运营。估值稳步迈向万亿。";
+            if (appState.financialScenario === 'bull') contextText = "乐观情景 (IPO狂热)：市场给予 Starlink 类似科技SaaS的高倍数（50x Sales）。Starship 彻底颠覆物流，开启点对点运输想象空间。估值冲刺 1.5 万亿。";
+            if (appState.financialScenario === 'bear') contextText = "保守情景：市场回调，Starlink 增长遇到瓶颈（如频段干扰、竞争加剧），IPO 推迟。估值回落至 6000-8000 亿区间。";
+            context.innerHTML = `<strong>当前假设：</strong> ${contextText}`;
+            container.appendChild(context);
+
+            // Charts
+            const grid = document.createElement('div');
+            grid.className = "grid grid-cols-1 lg:grid-cols-2 gap-8";
+
+            // Valuation Line
+            const valDiv = document.createElement('div');
+            valDiv.className = "bg-white p-6 rounded-xl shadow-sm border border-slate-100";
+            valDiv.innerHTML = `
+                <h3 class="text-lg font-bold text-slate-800 mb-4">估值走势 (十亿美元)</h3>
+                <div class="chart-container">
+                    <canvas id="valChart"></canvas>
+                </div>
+            `;
+            grid.appendChild(valDiv);
+
+            // Revenue Bar
+            const revDiv = document.createElement('div');
+            revDiv.className = "bg-white p-6 rounded-xl shadow-sm border border-slate-100";
+            revDiv.innerHTML = `
+                <h3 class="text-lg font-bold text-slate-800 mb-4">总营收预测 (十亿美元)</h3>
+                <div class="chart-container">
+                    <canvas id="revChart"></canvas>
+                </div>
+            `;
+            grid.appendChild(revDiv);
+
+            container.appendChild(grid);
+
+            // Render Logic
+            setTimeout(() => {
+                const s = appState.financialScenario;
+                const years = reportData.financials.years;
+
+                // Valuation
+                new Chart(document.getElementById('valChart').getContext('2d'), {
+                    type: 'line',
+                    data: {
+                        labels: years,
+                        datasets: [{
+                            label: '估值 ($B)',
+                            data: reportData.financials.valuation[s],
+                            borderColor: s === 'bull' ? '#059669' : s === 'bear' ? '#dc2626' : '#2563eb',
+                            backgroundColor: s === 'bull' ? 'rgba(5, 150, 105, 0.1)' : s === 'bear' ? 'rgba(220, 38, 38, 0.1)' : 'rgba(37, 99, 235, 0.1)',
+                            fill: true,
+                            tension: 0.3,
+                            pointRadius: 5,
+                            pointHoverRadius: 7
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            annotation: {
+                                annotations: {
+                                    line1: {
+                                        type: 'line',
+                                        xMin: '2025(A)',
+                                        xMax: '2025(A)',
+                                        borderColor: '#94a3b8',
+                                        borderWidth: 2,
+                                        borderDash: [5, 5],
+                                        label: { content: '当前时间点', display: true }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+
+                // Revenue
+                new Chart(document.getElementById('revChart').getContext('2d'), {
+                    type: 'bar',
+                    data: {
+                        labels: years,
+                        datasets: [{
+                            label: '总营收 ($B)',
+                            data: reportData.financials.revenue[s],
+                            backgroundColor: s === 'bull' ? '#34d399' : s === 'bear' ? '#fca5a5' : '#60a5fa',
+                            borderRadius: 4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false
+                    }
+                });
+            }, 0);
+        }
+
+        window.changeScenario = function(scen) {
+            appState.financialScenario = scen;
+            updateView();
+        }
+
+        document.addEventListener('DOMContentLoaded', init);
+
+    </script>
+</body>
+</html>
